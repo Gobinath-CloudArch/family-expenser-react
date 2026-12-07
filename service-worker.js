@@ -14,7 +14,7 @@
 importScripts("https://storage.googleapis.com/workbox-cdn/releases/4.3.1/workbox-sw.js");
 
 importScripts(
-  "/family-expenser-react/precache-manifest.4804c4143acc0260048041a53139d5a3.js"
+  "/family-expenser-react/precache-manifest.20def63ca18c8d9530438446ed7c4a70.js"
 );
 
 self.addEventListener('message', (event) => {

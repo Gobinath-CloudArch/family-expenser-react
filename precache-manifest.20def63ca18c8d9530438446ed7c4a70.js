@@ -1,6 +1,6 @@
 self.__precacheManifest = (self.__precacheManifest || []).concat([
   {
-    "revision": "70d259af0963500d62c4ad45e055311b",
+    "revision": "bcf4260a349713917b68943c57bfa3b7",
     "url": "/family-expenser-react/index.html"
   },
   {
