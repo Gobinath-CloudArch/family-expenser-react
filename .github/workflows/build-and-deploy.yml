@@ -41,15 +41,14 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./build
 
-      - name: Initialize Capacitor & Build Android APK
+      - name: Initialize Capacitor v6 & Build Android APK
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications --legacy-peer-deps
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 --legacy-peer-deps
           if [ ! -f capacitor.config.json ]; then
             npx cap init "Family Expenser" "com.gobinath.familyexpenser" --web-dir build
           fi
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
+          rm -rf android
+          npx cap add android
           npx cap sync android
           cd android
           chmod +x gradlew
