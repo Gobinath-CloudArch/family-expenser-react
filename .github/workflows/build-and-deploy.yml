@@ -1,0 +1,62 @@
+name: Build Web & Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_web_and_apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (for Android APK)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & Build React Web App
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+          CI: false
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+
+      - name: Deploy Web App to GitHub Pages (gh-pages branch)
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build
+
+      - name: Initialize Capacitor & Build Android APK
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications --legacy-peer-deps
+          if [ ! -f capacitor.config.json ]; then
+            npx cap init "Family Expenser" "com.gobinath.familyexpenser" --web-dir build
+          fi
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Family-Expenser-React-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
